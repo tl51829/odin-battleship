@@ -1,4 +1,4 @@
-import { Ship, Direction } from "./ship"
+import Ship, { Direction } from "./ship"
 import { range } from "./utility"
 
 const SHIPS = [5, 4, 3, 2, 2, 1, 1];
@@ -55,6 +55,8 @@ export default class Gameboard {
                     () => new Square()
                 )
             );
+
+            this.placeShipsRandomly();
         } else {
             this.gameboard = gameboard;
         }
@@ -71,7 +73,7 @@ export default class Gameboard {
     // place ship randomly (private function used by placeShipsRandomly)
     #placeShipRandomly(size) {
         const newShip = new Ship(size);
-        newShip.placeShipRandomly(this.gameboard, BOARD_SIZE)
+        newShip.placeShipRandomly(this, BOARD_SIZE)
     }
 
     // actually place ship on gameboard

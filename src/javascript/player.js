@@ -1,6 +1,6 @@
 import Gameboard from "./gameboard";
 
-const PlayerType = Object.freeze({
+export const PlayerType = Object.freeze({
     REAL: "real",
     COMPUTER: "computer"
 })

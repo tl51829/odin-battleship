@@ -3,3 +3,21 @@
     box-sizing: border-box;
     --primary-color: red;
 }
+
+#title {
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.5em;
+    padding: 1em;
+}
+
+#content {
+    display: flex;
+    justify-content: center;
+    gap: 3em;
+}
+
+td {
+    height: 2em;
+    width: 2em;
+}
