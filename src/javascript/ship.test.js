@@ -25,7 +25,7 @@ test('ship: isSunk', () => {
     expect(ship.isSunk()).toBe(true);
 });
 
-test('ship: placeShip', () => {
+test('ship: placeShipRandomly', () => {
     const ship = new Ship(3);
     const gameboard = new Gameboard()
 
@@ -36,7 +36,7 @@ test('ship: placeShip', () => {
         .mockReturnValueOnce(4); // Y: 4
 
     // place ship on gameboard
-    ship.placeShip(gameboard, 10);
+    ship.placeShipRandomly(gameboard, 10);
 
     // make sure ship placed in all squares expected
     for (const coord of [[4, 5], [4, 4], [4, 3]]) {
@@ -46,7 +46,7 @@ test('ship: placeShip', () => {
     }
 })
 
-test('ship: placeShip 2', () => {
+test('ship: placeShipRandomly 2', () => {
     const ship = new Ship(5);
     const gameboard = new Gameboard()
 
@@ -61,7 +61,7 @@ test('ship: placeShip 2', () => {
         .mockReturnValueOnce(4); // Y: 4
 
     // place ship on gameboard
-    ship.placeShip(gameboard, 10);
+    ship.placeShipRandomly(gameboard, 10);
 
     // make sure ship placed in all squares expected
     for (const coord of [[4, 3], [3, 3], [2, 3], [1, 3], [0, 3]]) {

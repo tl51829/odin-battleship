@@ -7,7 +7,6 @@ const BOARD_SIZE = 10;
 export const SquareType = Object.freeze({
     EMPTY: "empty",
     SHIP: "ship",
-    AROUND_SHIP: "around ship",
     HIT: "hit",
     MISSED_ATTACK: "missed attack"
 });
@@ -61,18 +60,18 @@ export default class Gameboard {
         }
     }
 
-    // place all ships in constant SHIPS
-    placeShips(){
+    // place all ships in constant SHIPS randomly
+    placeShipsRandomly(){
         // Place each ship on gameboard
         for (const size of SHIPS) {
-            this.#placeShip(size);
+            this.#placeShipRandomly(size);
         }
     }
 
-    // place ship (private function used by placeShips)
-    #placeShip(size) {
+    // place ship randomly (private function used by placeShipsRandomly)
+    #placeShipRandomly(size) {
         const newShip = new Ship(size);
-        newShip.placeShip(this.gameboard, BOARD_SIZE)
+        newShip.placeShipRandomly(this.gameboard, BOARD_SIZE)
     }
 
     // actually place ship on gameboard
@@ -84,15 +83,19 @@ export default class Gameboard {
             // for all square, place ship
             const xValues = range(startX, endX);
             for (const xValue of xValues) {
-                this.gameboard[startY][xValue].placeShip(ship);
+                this.placeShipAtCoord(ship, [startY, xValue])
             }
         } else {
             // for all square, place ship
             const yValues = range(startY, endY);
             for (const yValue of yValues) {
-                this.gameboard[yValue][startX].placeShip(ship);
+                this.placeShipAtCoord(ship, [yValue, startX])
             }
         }
+    }
+
+    placeShipAtCoord(ship, coord) {
+        this.getSquare(coord).placeShip(ship);
     }
 
     getGameboardArray() {
@@ -196,7 +199,7 @@ export default class Gameboard {
             }
 
             // if square has no ship, it is empty
-            const squareToCheck = this.gameboard[newY][newX];
+            const squareToCheck = this.getSquare([newY, newX]);
             if (squareToCheck.hasNoShip()) {
                 mapping[dy + 1][dx + 1] = true;
             }
@@ -210,8 +213,14 @@ export default class Gameboard {
         return this.gameboard[y][x];
     }
 
-    receiveAttack() {
-
+    receiveAttack(coord) {
+        const square = this.getSquare(coord);
+        if (square.hasNoShip()) {
+            square.setType(SquareType.MISSED_ATTACK);
+        } else {
+            square.setType(SquareType.HIT);
+            square.getShip().hit()
+        }
     }
 
     isAllShipSunk() {

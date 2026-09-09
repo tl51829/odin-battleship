@@ -27,7 +27,7 @@ export default class Ship {
 
     // given gameboard and board_size, apply random direction & coordinate 
     // as ship position in gameboard until valid position is found
-    placeShip(gameboard, board_size) {
+    placeShipRandomly(gameboard, board_size) {
         const directions = Object.values(Direction); // all valid direction a ship can face
         
         while (true) {
