@@ -1,0 +1,220 @@
+import { Ship, Direction } from "./ship"
+import { range } from "./utility"
+
+const SHIPS = [5, 4, 3, 2, 2, 1, 1];
+const BOARD_SIZE = 10;
+
+export const SquareType = Object.freeze({
+    EMPTY: "empty",
+    SHIP: "ship",
+    AROUND_SHIP: "around ship",
+    HIT: "hit",
+    MISSED_ATTACK: "missed attack"
+});
+
+class Square {
+    constructor(type=SquareType.EMPTY, ship=null) {
+        this.type = type;
+        this.ship = ship;
+    }
+
+    hasNoShip() {
+        return this.ship === null;
+    }
+
+    getShip() {
+        return this.ship;
+    }
+
+    getType() {
+        return this.type;
+    }
+
+    setShip(ship) {
+        this.ship = ship;
+    }
+
+    setType(type) {
+        this.type = type;
+    }
+
+    // places a ship onto square
+    placeShip(ship) {
+        this.setShip(ship);
+        this.setType(SquareType.SHIP);
+    }
+}
+
+export default class Gameboard {
+    constructor(gameboard=null) {
+        // initialize gameboard as a 2D array of Squares
+        if (gameboard === null) {
+            this.gameboard = Array.from(
+                { length: BOARD_SIZE },
+                () => Array.from(
+                    { length: BOARD_SIZE },
+                    () => new Square()
+                )
+            );
+        } else {
+            this.gameboard = gameboard;
+        }
+    }
+
+    // place all ships in constant SHIPS
+    placeShips(){
+        // Place each ship on gameboard
+        for (const size of SHIPS) {
+            this.#placeShip(size);
+        }
+    }
+
+    // place ship (private function used by placeShips)
+    #placeShip(size) {
+        const newShip = new Ship(size);
+        newShip.placeShip(this.gameboard, BOARD_SIZE)
+    }
+
+    // actually place ship on gameboard
+    placeShip(startCoord, endCoord, ship, direction) {
+        const [startY, startX] = startCoord;
+        const [endY, endX] = endCoord;
+
+        if (direction == Direction.LEFT || direction == Direction.RIGHT) {
+            // for all square, place ship
+            const xValues = range(startX, endX);
+            for (const xValue of xValues) {
+                this.gameboard[startY][xValue].placeShip(ship);
+            }
+        } else {
+            // for all square, place ship
+            const yValues = range(startY, endY);
+            for (const yValue of yValues) {
+                this.gameboard[yValue][startX].placeShip(ship);
+            }
+        }
+    }
+
+    getGameboardArray() {
+        return this.gameboard;
+    }
+
+    // is coordinate an actual coordinate on gameboard
+    isValidCoordinate(coordinate) {
+        const [y, x] = coordinate;
+        return x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE;
+    }
+
+    // is the ship placement a valid one
+    isValidShipPlacement(startCoord, endCoord, direction) {
+        if (!this.isValidCoordinate(startCoord) || !this.isValidCoordinate(endCoord)) {
+            return false;
+        }
+        
+        const [startY, startX] = startCoord;
+        const [endY, endX] = endCoord;
+
+        if (direction == Direction.LEFT || direction == Direction.RIGHT) {
+            // for each square
+            const xValues = range(startX, endX);
+            for (let i = 0 ; i < xValues.length ; i++) {
+                const xValue = xValues[i];
+                // 2D array of whether surrounding square is empty
+                const mapping = this.isSurroundingEmpty([startY, xValue]);
+
+                // make sure above and below square is empty
+                if (!mapping[0][1] || !mapping[2][1]) {
+                    return false;
+                }
+                
+                // make sure the edge squares of the ship edge is empty
+                if ((direction == Direction.LEFT && i == 0) || 
+                    (direction == Direction.RIGHT && i == xValues.length - 1)) {
+                    if (!mapping[0][2] || !mapping[1][2] || !mapping[2][2]) {
+                        return false;
+                    }
+                }
+
+                if ((direction == Direction.RIGHT && i == 0) || 
+                    (direction == Direction.LEFT && i == xValues.length - 1)) {
+                    if (!mapping[0][0] || !mapping[1][0] || !mapping[2][0]) {
+                        return false;
+                    }
+                }
+            }
+        } else {
+            const yValues = range(startY, endY);
+            for (let i = 0 ; i < yValues.length ; i++) {
+                const yValue = yValues[i];
+                // 2D array of whether surrounding square is empty
+                const mapping = this.isSurroundingEmpty([yValue, startX]);
+
+                // make sure left and right square is empty
+                if (!mapping[1][0] || !mapping[1][2]) {
+                    return false;
+                }
+                
+                // make sure the edge squares of the ship edge is empty
+                if ((direction == Direction.UP && i == 0) || 
+                    (direction == Direction.DOWN && i == yValues.length - 1)) {
+                    if (!mapping[2][0] || !mapping[2][1] || !mapping[2][2]) {
+                        return false;
+                    }
+                }
+
+                if ((direction == Direction.DOWN && i == 0) || 
+                    (direction == Direction.UP && i == yValues.length - 1)) {
+                    if (!mapping[0][0] || !mapping[0][1] || !mapping[0][2]) {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+
+    // given a coordinate to a square, return a 2D array of whether its surrounding square is empty
+    // *invalid squares are counted as empty squares (squares outside the gameboard)
+    isSurroundingEmpty(coordinate) {
+        const [y, x] = coordinate;
+        const steps = [[0, 1], [0, -1], [-1, 0], [-1, 1], [-1, -1], [1, 0], [1, 1], [1, -1]];
+        const mapping = Array.from(
+            { length: 3 },
+            () => Array(3).fill(false)
+        ) // 2D array to be returned
+
+        for (const step of steps) {
+            const [dy, dx] = step
+            const newY = y + dy;
+            const newX = x + dx;
+
+            // invalid squares are empty
+            if (!this.isValidCoordinate([newY, newX])) {
+                mapping[dy + 1][dx + 1] = true;
+                continue;
+            }
+
+            // if square has no ship, it is empty
+            const squareToCheck = this.gameboard[newY][newX];
+            if (squareToCheck.hasNoShip()) {
+                mapping[dy + 1][dx + 1] = true;
+            }
+        }
+        return mapping;
+    }
+
+    // given a coordinate, return square on coordinate
+    getSquare(coord) {
+        const [y, x] = coord
+        return this.gameboard[y][x];
+    }
+
+    receiveAttack() {
+
+    }
+
+    isAllShipSunk() {
+
+    }
+}
