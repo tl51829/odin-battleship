@@ -1,8 +1,8 @@
 import App from "./app";
 
 export default function loadPage() {
-    loadBoard(App.getRealArrayGameboard(), "real");
-    loadBoard(App.getComputerArrayGameboard(), "computer");
+    loadBoard(App.getRealPrettyGameboard(), "real");
+    loadBoard(App.getComputerPrettyGameboard(), "computer");
 }
 
 function loadBoard(board, player) {
@@ -13,15 +13,6 @@ function loadBoard(board, player) {
         const x = Math.floor(index / board_size);
         const y = index % board_size;
 
-        const type = board[y][x].getType();
-        let display = "o";
-        switch(type) {
-            case "ship":
-                display = "x";
-
-        }
-        console.log();
-
-        td.textContent = display;
+        td.textContent = board[y][x];
     });
 }

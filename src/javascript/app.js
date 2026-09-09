@@ -6,11 +6,11 @@ export default class App {
         this.computer = new Player();
     }
 
-    static getRealArrayGameboard() {
-        return this.real.gameboard.gameboard;
+    static getRealPrettyGameboard() {
+        return this.real.getPrettyGameboard();
     }
 
-    static getComputerArrayGameboard() {
-        return this.computer.gameboard.gameboard;
+    static getComputerPrettyGameboard() {
+        return this.computer.getPrettyGameboard();
     }
 }

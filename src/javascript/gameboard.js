@@ -100,7 +100,7 @@ export default class Gameboard {
         this.getSquare(coord).placeShip(ship);
     }
 
-    getGameboardArray() {
+    getGameboard() {
         return this.gameboard;
     }
 
