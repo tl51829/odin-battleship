@@ -45,20 +45,19 @@ class Square {
 }
 
 export default class Gameboard {
-    constructor(gameboard=null) {
+    constructor(empty=false) {
         // initialize gameboard as a 2D array of Squares
-        if (gameboard === null) {
-            this.gameboard = Array.from(
+        this.gameboard = Array.from(
+            { length: BOARD_SIZE },
+            () => Array.from(
                 { length: BOARD_SIZE },
-                () => Array.from(
-                    { length: BOARD_SIZE },
-                    () => new Square()
-                )
-            );
+                () => new Square()
+            )
+        );
+        this.ships = [];
 
+        if (!empty) {
             this.placeShipsRandomly();
-        } else {
-            this.gameboard = gameboard;
         }
     }
 
@@ -77,7 +76,9 @@ export default class Gameboard {
     }
 
     // actually place ship on gameboard
-    placeShip(startCoord, endCoord, ship, direction) {
+    placeShip(startCoord, endCoord, ship, direction=Direction.LEFT) {
+        this.ships.push(ship);
+
         const [startY, startX] = startCoord;
         const [endY, endX] = endCoord;
 
@@ -226,6 +227,6 @@ export default class Gameboard {
     }
 
     isAllShipSunk() {
-
+        return this.ships.every(ship => ship.isSunk());
     }
 }

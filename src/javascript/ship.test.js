@@ -27,7 +27,7 @@ test('ship: isSunk', () => {
 
 test('ship: placeShipRandomly', () => {
     const ship = new Ship(3);
-    const gameboard = new Gameboard()
+    const gameboard = new Gameboard(true);
 
     // valid ship placement
     getRandInt
@@ -48,7 +48,7 @@ test('ship: placeShipRandomly', () => {
 
 test('ship: placeShipRandomly 2', () => {
     const ship = new Ship(5);
-    const gameboard = new Gameboard()
+    const gameboard = new Gameboard(true)
 
     getRandInt
         // invalid ship placement (invalid coordinate on gameboard)
