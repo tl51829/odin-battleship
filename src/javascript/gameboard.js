@@ -78,6 +78,9 @@ export default class Gameboard {
     // actually place ship on gameboard
     placeShip(startCoord, endCoord, ship, direction=Direction.LEFT) {
         this.ships.push(ship);
+        ship.startCoord = startCoord;
+        ship.endCoord = endCoord;
+        ship.direction = direction;
 
         const [startY, startX] = startCoord;
         const [endY, endX] = endCoord;
@@ -221,9 +224,64 @@ export default class Gameboard {
         if (square.hasNoShip()) {
             square.setType(SquareType.MISSED_ATTACK);
         } else {
+            const ship = square.getShip();
             square.setType(SquareType.HIT);
-            square.getShip().hit()
+            ship.hit()
+
+            for (const step of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+                const surroundingCoord = [coord[0] + step[0], coord[1] + step[1]];
+                if (this.isValidCoordinate(surroundingCoord)) {
+                    this.getSquare(surroundingCoord).setType(SquareType.MISSED_ATTACK);
+                }
+            }
+
+            if (ship.isSunk()) {
+                const [startY, startX] = ship.startCoord;
+                const [endY, endX] = ship.endCoord;
+                if (ship.direction == Direction.LEFT || ship.direction == Direction.RIGHT) {
+                    const xValues = range(startX, endX);
+                    for (const xValue of xValues) {
+                        const mapping = this.isSurroundingValidEmpty([startY, xValue]);
+                        if (mapping[0][1]) this.getSquare([startY-1, startX]).setType(SquareType.MISSED_ATTACK);
+                        if (mapping[2][1]) this.getSquare([startY+1, startX]).setType(SquareType.MISSED_ATTACK);
+                        if (mapping[1][0]) this.getSquare([startY, xValue-1]).setType(SquareType.MISSED_ATTACK);
+                        if (mapping[1][2]) this.getSquare([startY, xValue+1]).setType(SquareType.MISSED_ATTACK);
+                    }
+                }
+
+                if (ship.direction == Direction.UP || ship.direction == Direction.DOWN) {
+                    const yValues = range(startY, endY);
+                    for (const yValue of yValues) {
+                        const mapping = this.isSurroundingValidEmpty([yValue, startX]);
+                        if (mapping[0][1]) this.getSquare([yValue-1, startX]).setType(SquareType.MISSED_ATTACK);
+                        if (mapping[2][1]) this.getSquare([yValue+1, startX]).setType(SquareType.MISSED_ATTACK);
+                        if (mapping[1][0]) this.getSquare([startY, startX-1]).setType(SquareType.MISSED_ATTACK);
+                        if (mapping[1][2]) this.getSquare([startY, startX+1]).setType(SquareType.MISSED_ATTACK);
+                    }
+                }
+            }
         }
+    }
+
+    isSurroundingValidEmpty(coordinate) {
+        const [y, x] = coordinate;
+        const steps = [[0, 1], [0, -1], [-1, 0], [-1, 1], [-1, -1], [1, 0], [1, 1], [1, -1]];
+        const mapping = Array.from(
+            { length: 3 },
+            () => Array(3).fill(false)
+        ) // 2D array to be returned
+
+        for (const step of steps) {
+            const [dy, dx] = step
+            const newY = y + dy;
+            const newX = x + dx;
+
+            // find surrounding EMPTY or MISSED_ATTACK squares
+            if (this.isValidCoordinate([newY, newX]) && this.getSquare([newY, newX]).hasNoShip()) {
+                mapping[dy + 1][dx + 1] = true;
+            }
+        }
+        return mapping;
     }
 
     isAllShipSunk() {

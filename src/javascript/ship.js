@@ -11,6 +11,9 @@ export default class Ship {
     constructor(length) {
         this.length = length;
         this.numHit = 0;
+        this.startCoord = undefined;
+        this.endCoord = undefined;
+        this.direction = undefined;
     }
 
     hit() {

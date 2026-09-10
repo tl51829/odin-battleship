@@ -13,4 +13,12 @@ export default class App {
     static getComputerPrettyGameboard() {
         return this.computer.getPrettyGameboard();
     }
+
+    static getRealGameboard() {
+        return this.real.getGameboard();
+    }
+
+    static getComputerGameboard() {
+        return this.computer.getGameboard();
+    }
 }

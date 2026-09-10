@@ -29,7 +29,7 @@ export default class Player {
             row.forEach((square, x) => {
                 switch (square.getType()) {
                     case SquareType.HIT:
-                        prettyDisplayArray[y][x] = "X";
+                        prettyDisplayArray[y][x] = "x";
                         break;
                     case SquareType.MISSED_ATTACK:
                         prettyDisplayArray[y][x] = "-";
