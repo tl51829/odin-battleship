@@ -76,7 +76,7 @@ async function computerTurn() {
     App.computerPlaying = true;
 
     while (App.gameOngoing && App.currentTurn === PlayerType.COMPUTER) {
-        await wait(2000);
+        await wait(1500);
 
         const isMissed = App.playComputerTurn();
         loadPage();
