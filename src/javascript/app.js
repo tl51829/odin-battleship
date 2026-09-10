@@ -8,6 +8,7 @@ export default class App {
         this.currentTurn = PlayerType.REAL;
         this.gameOngoing = true;
         this.winner = PlayerType.REAL;
+        this.computerPlaying = false;
     }
 
     static switchTurn() {
@@ -30,11 +31,7 @@ export default class App {
         return this.computer.getPrettyGameboard();
     }
 
-    static getRealGameboard() {
-        return this.real.getGameboard();
-    }
-
-    static getComputerGameboard() {
-        return this.computer.getGameboard();
+    static playComputerTurn() {
+        return this.real.playRandomMove();
     }
 }

@@ -1,5 +1,5 @@
 import Ship, { Direction } from "./ship"
-import { range } from "./utility"
+import { getRandInt, range } from "./utility"
 
 const SHIPS = [5, 4, 3, 2, 2, 1, 1];
 const BOARD_SIZE = 10;
@@ -293,5 +293,18 @@ export default class Gameboard {
 
     isAllShipSunk() {
         return this.ships.every(ship => ship.isSunk());
+    }
+
+    playRandomMove() {
+        while (true) {
+            const randX = getRandInt(BOARD_SIZE);
+            const randY = getRandInt(BOARD_SIZE);
+
+            const squareType = this.getSquare([randY, randX]).getType();
+
+            if (squareType == SquareType.EMPTY || squareType == SquareType.SHIP) {
+                return this.receiveAttack([randY, randX]);
+            }
+        }
     }
 }

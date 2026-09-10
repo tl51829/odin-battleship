@@ -44,4 +44,8 @@ export default class Player {
         });
         return prettyDisplayArray;
     }
+
+    playRandomMove() {
+        return this.gameboard.playRandomMove();
+    }
 }
