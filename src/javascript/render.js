@@ -7,12 +7,14 @@ export default function startPage() {
 
     initializeComputerBoard();
     initializeResetBtn();
+    initializeRandomizeBtn();
 }
 
 function loadPage() {
     loadBoards();
     loadTurn();
     loadResult();
+    // loadRandomize();
 }
 
 function loadBoards() {
@@ -40,6 +42,8 @@ function initializeComputerBoard() {
         const y = index % 10;
 
         td.addEventListener('click', async () => {
+            document.getElementById('randomize-ship-placement-btn').style.display = 'none';
+
             // Ignore clicks while computer is playing and when a game is not ongoing
             if (App.computerPlaying || !App.gameOngoing) {
                 return;
@@ -115,6 +119,7 @@ function loadResult() {
 
 function initializeResetBtn() {
     document.getElementById('restart-btn').addEventListener('click', () => {
+        document.getElementById('randomize-ship-placement-btn').style.display = 'block';
         App.initialize();
         loadPage();
     });
@@ -128,4 +133,11 @@ function loadTurn() {
         document.getElementById('player-turn-label').style.color = 'black';
         document.getElementById('computer-turn-label').style.color = 'blue';
     }
+}
+
+function initializeRandomizeBtn() {
+    document.getElementById('randomize-ship-placement-btn').addEventListener('click', () => {
+        App.createNewRealPlayer();
+        loadPage();
+    });
 }

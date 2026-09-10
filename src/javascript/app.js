@@ -40,4 +40,8 @@ export default class App {
     static playComputerTurn() {
         return this.real.playRandomMove();
     }
+
+    static createNewRealPlayer() {
+        this.real = new Player(PlayerType.REAL);
+    }
 }
