@@ -34,8 +34,15 @@ function initializeBoard(gameboard, player) {
         const y = index % board_size;
 
         td.addEventListener('click', () => {
-            gameboard.receiveAttack([y, x]);
-            loadBoards();
+            if (App.currentTurn == player) {
+                const isMissed = gameboard.receiveAttack([y, x]);
+
+                if (isMissed) {
+                    App.switchTurn();
+                }
+
+                loadBoards();
+            }
         });
     });
 }
