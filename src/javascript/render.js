@@ -1,69 +1,62 @@
 import App from "./app";
+import { PlayerType } from "./player";
+import { BOARD_SIZE } from "./gameboard";
 
-export default function loadPage() {
-    loadBoards();
+export default function startPage() {
+    loadPage();
 
-    // initializeBoard("real");
-    initializeBoard("computer");
-
-    loadTurn();
-
-    loadResult();
-
+    initializeComputerBoard();
     initializeResetBtn();
 }
 
+function loadPage() {
+    loadBoards();
+    loadTurn();
+    loadResult();
+}
+
 function loadBoards() {
-    loadBoard(App.getRealPrettyGameboard(), "real");
-    loadBoard(App.getComputerPrettyGameboard(), "computer");
+    loadBoard(App.getRealPrettyGameboard(), PlayerType.REAL);
+    loadBoard(App.getComputerPrettyGameboard(), PlayerType.COMPUTER);
 }
 
 function loadBoard(board, player) {
     const tds = document.querySelectorAll(`#${player} td`);
-    const board_size = board.length;
     tds.forEach((td, index) => {
         // 1D to 2D mapping
-        const x = Math.floor(index / board_size);
-        const y = index % board_size;
+        const x = Math.floor(index / BOARD_SIZE);
+        const y = index % BOARD_SIZE;
 
         td.textContent = board[y][x];
     });
 }
 
-function initializeBoard(player) {
-    const tds = document.querySelectorAll(`#${player} td`);
+function initializeComputerBoard() {
+    const tds = document.querySelectorAll(`#computer td`);
 
     tds.forEach((td, index) => {
+        // 1D to 2D mapping
         const x = Math.floor(index / 10);
         const y = index % 10;
 
         td.addEventListener('click', async () => {
-            // Ignore clicks while computer is playing
-            if (App.computerPlaying) {
+            // Ignore clicks while computer is playing and when a game is not ongoing
+            if (App.computerPlaying || !App.gameOngoing) {
                 return;
             }
 
-            // Only allow player to attack computer board
-            if (!App.gameOngoing || App.currentTurn !== "real") {
-                return;
-            }
-
-            const gameboard = App.getGameboard(player);
+            const gameboard = App.getComputerGameboard();
             const isMissed = gameboard.receiveAttack([y, x]);
+            loadPage();
 
+            // all ship sunk, so real player win
             if (gameboard.isAllShipSunk()) {
-                App.gameOngoing = false;
-                App.updateWinner(player);
-
-                loadBoards();
-                loadResult();
-
+                App.endGame(PlayerType.REAL);
+                loadPage();
                 return;
             }
 
-            loadBoards();
-
-            // Player missed → computer's turn
+            // real player missed → computer's turn
             if (isMissed) {
                 App.switchTurn();
                 loadTurn();
@@ -75,32 +68,24 @@ function initializeBoard(player) {
 }
 
 async function computerTurn() {
-    // Lock immediately
+    // lock immediately
     App.computerPlaying = true;
 
-    while (App.gameOngoing && App.currentTurn === "computer") {
+    while (App.gameOngoing && App.currentTurn === PlayerType.COMPUTER) {
         await wait(2000);
 
         const isMissed = App.playComputerTurn();
+        loadPage();
 
-        loadBoards();
-        loadResult();
-        loadTurn();
-
-        if (App.getGameboard("real").isAllShipSunk()) {
-            App.gameOngoing = false;
-            App.updateWinner("real");
-
-            loadBoards();
-            loadResult();
+        // all ship sunk, so computer player win
+        if (App.getRealGameboard().isAllShipSunk()) {
+            App.endGame(PlayerType.COMPUTER);
+            loadPage();
 
             return;
         }
 
-        if (!App.gameOngoing) {
-            break;
-        }
-
+        // computer missed → real player's turn
         if (isMissed) {
             App.switchTurn();
             loadTurn();
@@ -108,7 +93,12 @@ async function computerTurn() {
         }
     }
 
+    // unlock
     App.computerPlaying = false;
+}
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 function loadResult() {
@@ -126,22 +116,16 @@ function loadResult() {
 function initializeResetBtn() {
     document.getElementById('restart-btn').addEventListener('click', () => {
         App.initialize();
-        loadBoards();
-        loadResult();
-        loadTurn();
-    })
+        loadPage();
+    });
 }
 
 function loadTurn() {
-    if (App.currentTurn == "computer") {
+    if (App.currentTurn === PlayerType.REAL) {
         document.getElementById('player-turn-label').style.color = 'blue';
         document.getElementById('computer-turn-label').style.color = 'black';
     } else {
         document.getElementById('player-turn-label').style.color = 'black';
         document.getElementById('computer-turn-label').style.color = 'blue';
     }
-}
-
-function wait(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
 }

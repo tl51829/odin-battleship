@@ -1,26 +1,32 @@
 import Player, { PlayerType } from "./player";
 
 export default class App {
-
     static initialize() {
         this.real = new Player(PlayerType.REAL);
         this.computer = new Player();
+
         this.currentTurn = PlayerType.REAL;
+        this.computerPlaying = false;
+
         this.gameOngoing = true;
         this.winner = PlayerType.REAL;
-        this.computerPlaying = false;
     }
 
     static switchTurn() {
         this.currentTurn = this.currentTurn == PlayerType.REAL ? PlayerType.COMPUTER : PlayerType.REAL;
     }
 
-    static updateWinner(loser) {
-        this.winner = loser == PlayerType.REAL ? PlayerType.COMPUTER : PlayerType.REAL;
+    static endGame(winner) {
+        this.gameOngoing = false;
+        this.winner = winner
     }
 
-    static getGameboard(player) {
-        return player == PlayerType.REAL ? this.real.getGameboard() : this.computer.getGameboard();
+    static getComputerGameboard() {
+        return this.computer.getGameboard();
+    }
+
+    static getRealGameboard() {
+        return this.real.getGameboard();
     }
 
     static getRealPrettyGameboard() {

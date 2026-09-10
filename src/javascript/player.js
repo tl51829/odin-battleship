@@ -19,6 +19,8 @@ export default class Player {
         return this.gameboard;
     }
 
+    // get 2D array of string representing board to display
+    // for rendering
     getPrettyGameboard() {
         const gameboardArray = this.gameboard.getGameboard();
         const prettyDisplayArray = Array.from(
@@ -27,6 +29,10 @@ export default class Player {
         )
         gameboardArray.forEach((row, y) => {
             row.forEach((square, x) => {
+                // HIT -> x
+                // MISSED_ATTACK -> -
+                // SHIP -> o (only for real player)
+                // EMPTY -> "" (by default)
                 switch (square.getType()) {
                     case SquareType.HIT:
                         prettyDisplayArray[y][x] = "x";

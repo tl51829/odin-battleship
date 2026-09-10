@@ -2,7 +2,7 @@ import Ship, { Direction } from "./ship"
 import { getRandInt, range } from "./utility"
 
 const SHIPS = [5, 4, 3, 2, 2, 1, 1];
-const BOARD_SIZE = 10;
+export const BOARD_SIZE = 10;
 
 export const SquareType = Object.freeze({
     EMPTY: "empty",
@@ -15,10 +15,6 @@ class Square {
     constructor(type=SquareType.EMPTY, ship=null) {
         this.type = type;
         this.ship = ship;
-    }
-
-    hasNoShip() {
-        return this.ship === null;
     }
 
     getShip() {
@@ -35,6 +31,10 @@ class Square {
 
     setType(type) {
         this.type = type;
+    }
+
+    hasNoShip() {
+        return this.ship === null;
     }
 
     // places a ship onto square
@@ -54,11 +54,23 @@ export default class Gameboard {
                 () => new Square()
             )
         );
+
+        // list of ships
         this.ships = [];
 
         if (!empty) {
             this.placeShipsRandomly();
         }
+    }
+
+    getGameboard() {
+        return this.gameboard;
+    }
+
+    // given a coordinate, return square on coordinate
+    getSquare(coord) {
+        const [y, x] = coord
+        return this.gameboard[y][x];
     }
 
     // place all ships in constant SHIPS randomly
@@ -102,10 +114,6 @@ export default class Gameboard {
 
     placeShipAtCoord(ship, coord) {
         this.getSquare(coord).placeShip(ship);
-    }
-
-    getGameboard() {
-        return this.gameboard;
     }
 
     // is coordinate an actual coordinate on gameboard
@@ -183,6 +191,10 @@ export default class Gameboard {
         return true;
     }
 
+    isAllShipSunk() {
+        return this.ships.every(ship => ship.isSunk());
+    }
+
     // given a coordinate to a square, return a 2D array of whether its surrounding square is empty
     // *invalid squares are counted as empty squares (squares outside the gameboard)
     isSurroundingEmpty(coordinate) {
@@ -213,27 +225,28 @@ export default class Gameboard {
         return mapping;
     }
 
-    // given a coordinate, return square on coordinate
-    getSquare(coord) {
-        const [y, x] = coord
-        return this.gameboard[y][x];
-    }
-
+    // given a coordinate, receive attack (set square to another SquareType)
+    // return a boolean representing whether attack missed (true = missed, false = not missed)
     receiveAttack(coord) {
         const square = this.getSquare(coord);
+
+        // if square already hit (HIT or MISSED_ATTACK), don't need to do anything
         if (square.getType() == SquareType.HIT || square.getType() == SquareType.MISSED_ATTACK) {
             return false;
         }
 
+        // if square is EMPTY, attack missed
         if (square.getType() == SquareType.EMPTY) {
             square.setType(SquareType.MISSED_ATTACK);
             return true;
         } 
 
+        // is square is SHIP, attack hit
         const ship = square.getShip();
         square.setType(SquareType.HIT);
         ship.hit()
 
+        // change corner squares to MISSED_ATTACK (no need to check for ship again)
         for (const step of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
             const surroundingCoord = [coord[0] + step[0], coord[1] + step[1]];
             if (this.isValidCoordinate(surroundingCoord)) {
@@ -241,9 +254,12 @@ export default class Gameboard {
             }
         }
 
+        // if ship sunk
         if (ship.isSunk()) {
             const [startY, startX] = ship.startCoord;
             const [endY, endX] = ship.endCoord;
+
+            // also change edge squares to MISSED_ATTACK (no need to check for ship again)
             if (ship.direction == Direction.LEFT || ship.direction == Direction.RIGHT) {
                 const xValues = range(startX, endX);
                 for (const xValue of xValues) {
@@ -270,6 +286,8 @@ export default class Gameboard {
         return false;
     }
 
+    // given a coordinate to a square, return a 2D array of whether its surrounding square is empty
+    // *invalid squares are counted as NOT empty squares (squares outside the gameboard)
     isSurroundingValidEmpty(coordinate) {
         const [y, x] = coordinate;
         const steps = [[0, 1], [0, -1], [-1, 0], [-1, 1], [-1, -1], [1, 0], [1, 1], [1, -1]];
@@ -283,7 +301,7 @@ export default class Gameboard {
             const newY = y + dy;
             const newX = x + dx;
 
-            // find surrounding EMPTY or MISSED_ATTACK squares
+            // find surrounding valid EMPTY or MISSED_ATTACK squares
             if (this.isValidCoordinate([newY, newX]) && this.getSquare([newY, newX]).hasNoShip()) {
                 mapping[dy + 1][dx + 1] = true;
             }
@@ -291,17 +309,18 @@ export default class Gameboard {
         return mapping;
     }
 
-    isAllShipSunk() {
-        return this.ships.every(ship => ship.isSunk());
-    }
-
+    // TODO
+    // play a random move (used by PlayerType.COMPUTER)
     playRandomMove() {
         while (true) {
+            // get random X & Y
             const randX = getRandInt(BOARD_SIZE);
             const randY = getRandInt(BOARD_SIZE);
 
             const squareType = this.getSquare([randY, randX]).getType();
 
+            // if square hasn't bit hit yet, hit that square
+            // else, try again
             if (squareType == SquareType.EMPTY || squareType == SquareType.SHIP) {
                 return this.receiveAttack([randY, randX]);
             }
