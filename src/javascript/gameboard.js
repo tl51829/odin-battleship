@@ -309,7 +309,6 @@ export default class Gameboard {
         return mapping;
     }
 
-    // TODO
     // play a random move (used by PlayerType.COMPUTER)
     playRandomMove() {
         while (true) {
